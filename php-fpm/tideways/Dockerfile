@@ -20,23 +20,23 @@ ENV TIDEWAYS_SERVICE="app" \
 USER root
 
 RUN set -eux; \
-    arch="${TARGETARCH:-$(uname -m)}"; \
-    case "${arch}" in \
+    case "${TARGETARCH:-$(uname -m)}" in \
         amd64|x86_64) ext_arch="x86_64"; cli_arch="amd64" ;; \
         arm64|aarch64) ext_arch="arm64"; cli_arch="arm64" ;; \
-        *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
+        *) echo "Unsupported architecture: ${TARGETARCH:-$(uname -m)}" >&2; exit 1 ;; \
     esac; \
-    workdir="$(mktemp -d)"; \
-    trap 'rm -rf "${workdir}"' EXIT; \
     curl -fsSL "https://tideways.s3.amazonaws.com/extension/${TIDEWAYS_VERSION}/tideways-php-${TIDEWAYS_VERSION}-${ext_arch}.tar.gz" \
-        | tar -xz -C "${workdir}"; \
-    bash "${workdir}/tideways-php-${TIDEWAYS_VERSION}/install.sh"; \
+        | tar -xz -C /tmp; \
+    bash "/tmp/tideways-php-${TIDEWAYS_VERSION}/install.sh"; \
     curl -fsSL "https://tideways.s3.amazonaws.com/cli/${TIDEWAYS_CLI_VERSION}/tideways-cli_linux_${cli_arch}-${TIDEWAYS_CLI_VERSION}.tar.gz" \
-        | tar -xz -C "${workdir}"; \
-    install -m 0755 "${workdir}/tideways-cli_${TIDEWAYS_CLI_VERSION}/tideways" /usr/local/bin/tideways
+        | tar -xz -C /tmp; \
+    install -m 0755 "/tmp/tideways-cli_${TIDEWAYS_CLI_VERSION}/tideways" /usr/local/bin/tideways; \
+    rm -rf /tmp/tideways-*
 
 COPY tideways.ini /etc/php.d/99-tideways.ini
-
-RUN php -m | grep -qx "tideways" && test -x /usr/local/bin/tideways
+COPY --chmod=0755 tideways-entrypoint /usr/local/bin/tideways-entrypoint
 
 USER www-data
+
+ENTRYPOINT ["tideways-entrypoint"]
+CMD ["php-fpm"]

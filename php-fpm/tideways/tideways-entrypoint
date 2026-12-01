@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+configure_tideways_cli() {
+  local token="${TIDEWAYS_CLI_TOKEN:-${TIDEWAYS_INIT_API_TOKEN:-}}"
+  [[ -n "${token}" ]] || return 0
+
+  local settings_dir="${TIDEWAYS_SETTINGS_DIR:-${HOME}/.tideways}"
+  local settings_file="${settings_dir}/settings.json"
+  [[ ! -f "${settings_file}" ]] || return 0
+
+  local args=(import "${token}")
+  if [[ -n "${TIDEWAYS_CLI_ENDPOINT:-}" ]]; then
+    args+=(--endpoint "${TIDEWAYS_CLI_ENDPOINT}")
+  fi
+
+  if ! tideways "${args[@]}" >/dev/null; then
+    echo "WARNING: Failed to import Tideways CLI token; continuing startup." >&2
+  fi
+}
+
+configure_tideways_cli
+exec docker-entrypoint "$@"

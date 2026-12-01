@@ -49,6 +49,7 @@ runs:
   using: composite
   steps:
     - name: Set up QEMU
+      if: inputs.push == 'true'
       uses: docker/setup-qemu-action@v4
 
     - name: Set up Docker Buildx
@@ -64,6 +65,7 @@ runs:
 
     - name: Extract Docker metadata
       id: meta
+      if: inputs.push == 'true'
       uses: docker/metadata-action@v6
       with:
         images: ghcr.io/${{ github.repository }}/${{ inputs.image-name }}
@@ -98,7 +100,7 @@ runs:
         context: ${{ inputs.context }}
         file: ${{ inputs.file || format('{0}/Dockerfile', inputs.context) }}
         platforms: ${{ inputs.platforms }}
-        push: ${{ inputs.push }}
+        push: true
         provenance: mode=max
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}

@@ -66,7 +66,6 @@ jobs:
   build:
     name: PHP-FPM ${{ matrix.target_tag }}
     needs: discover
-    if: github.repository_owner == 'EcomDev'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -88,7 +87,7 @@ jobs:
           description: Warden PHP-FPM ${{ matrix.php_version }} (${{ matrix.variant }}) image with Tideways ${{ matrix.tideways_version }} and CLI ${{ matrix.tideways_cli_version }}
           smoke-test-type: php-fpm
           smoke-test-extra-arg: ${{ matrix.php_version }}
-          push: ${{ github.event_name != 'pull_request' && github.repository_owner == 'EcomDev' }}
+          push: ${{ github.event_name != 'pull_request' }}
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
             IMAGE_VARIANT=${{ matrix.variant }}

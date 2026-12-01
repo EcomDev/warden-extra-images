@@ -94,6 +94,18 @@ test_php_fpm() {
 
   docker run --rm --entrypoint php-fpm "${image}" -t >/dev/null 2>&1
   pass "php-fpm -t"
+
+  local image_meta
+  image_meta="$(docker image inspect "${image}" --format '{{json .Config.Entrypoint}}|{{json .Config.Cmd}}')"
+  assert_eq "entrypoint and cmd" "${image_meta}" '["tideways-entrypoint"]|["php-fpm"]'
+
+  local import_warn
+  import_warn="$(docker run --rm \
+    -e TIDEWAYS_CLI_TOKEN=invalid-test-token \
+    -e TIDEWAYS_CLI_ENDPOINT=http://127.0.0.1:1 \
+    "${image}" php -r 'echo "entrypoint-ok";' 2>&1)"
+  assert_contains "entrypoint warns on failed token import" "${import_warn}" "WARNING: Failed to import Tideways CLI token"
+  assert_contains "entrypoint continues to command after failed token import" "${import_warn}" "entrypoint-ok"
 }
 
 wait_for_nginx() {

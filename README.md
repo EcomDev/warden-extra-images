@@ -26,12 +26,14 @@ Built for every Magento 2 PHP 8.3+ image published in `wardenenv/images`:
 
 Default environment variables (overridable in `.warden/warden-env.yml` or `.env`):
 
-| Variable | Default |
-| --- | --- |
-| `TIDEWAYS_APIKEY` | `""` |
-| `TIDEWAYS_SERVICE` | `app` |
-| `TIDEWAYS_SAMPLERATE` | `25` |
-| `TIDEWAYS_CONNECTION` | `tcp://tideways-daemon:9135` |
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TIDEWAYS_APIKEY` | `""` | Project API key for PHP tracing/profiling |
+| `TIDEWAYS_CLI_TOKEN` | `""` | Tideways CLI token auto-imported into `~/.tideways/settings.json` on container startup (also accepts `TIDEWAYS_INIT_API_TOKEN`) |
+| `TIDEWAYS_CLI_ENDPOINT` | `""` | Optional custom Tideways endpoint for CLI import |
+| `TIDEWAYS_SERVICE` | `app` | Service name reported to Tideways |
+| `TIDEWAYS_SAMPLERATE` | `25` | Trace sample rate percentage |
+| `TIDEWAYS_CONNECTION` | `tcp://tideways-daemon:9135` | Tideways daemon socket/TCP connection |
 
 ### Nginx with APM Routing (`nginx`)
 
