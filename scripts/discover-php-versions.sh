@@ -8,7 +8,6 @@ set -euo pipefail
 #   ./scripts/discover-php-versions.sh [--github-output]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
 MIN_PHP_VERSION="${MIN_PHP_VERSION:-8.3}"

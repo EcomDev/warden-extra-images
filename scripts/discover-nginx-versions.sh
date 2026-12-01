@@ -7,7 +7,6 @@ set -euo pipefail
 #   ./scripts/discover-nginx-versions.sh [--github-output]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
 SOURCE_REPO="${SOURCE_REPO:-wardenenv/nginx}"

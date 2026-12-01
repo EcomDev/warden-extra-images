@@ -110,8 +110,8 @@ test_php_fpm() {
 
 wait_for_nginx() {
   local container="$1" port="$2"
-  local attempt
-  for attempt in $(seq 1 30); do
+  local _
+  for _ in $(seq 1 30); do
     if curl -sS -o /dev/null "http://127.0.0.1:${port}/502.html" 2>/dev/null; then
       return 0
     fi
