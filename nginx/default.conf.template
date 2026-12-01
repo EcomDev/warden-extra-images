@@ -1,0 +1,58 @@
+# default Docker DNS server
+resolver ${NGINX_RESOLVER};
+
+map $request_uri $static_hint {
+    "~^/static/" "static";
+    "~^/media/" "static";
+    default "";
+}
+
+map "$static_hint:TW$cookie_TIDEWAYS_SESSION$http_X_TIDEWAYS_PROFILER:BF$http_X_BLACKFIRE_QUERY:SPX$cookie_SPX_ENABLED$cookie_SPX_KEY$arg_SPX_ENABLED$arg_SPX_KEY$arg_SPX_UI_URI:${NGINX_APM}" $profiler_type {
+    "~^:TW.+:BF:SPX:" "tideways";
+    "~^:TW:BF.+:SPX:" "blackfire";
+    "~^:TW:BF:SPX.+:" "spx";
+    ":TW:BF:SPX:tideways" "tideways";
+    ":TW:BF:SPX:blackfire" "blackfire";
+    ":TW:BF:SPX:spx" "spx";
+    default "";
+}
+
+# Select upstream backend based on presence of Xdebug cookies/query args and profiler signals
+map "$profiler_type:$cookie_XDEBUG_SESSION$cookie_XDEBUG_PROFILE$cookie_XDEBUG_TRACE$arg_XDEBUG_SESSION$arg_XDEBUG_SESSION_START" $fastcgi_backend {
+    # blackfire
+    "blackfire:" ${NGINX_UPSTREAM_BLACKFIRE_HOST}:${NGINX_UPSTREAM_BLACKFIRE_PORT};
+
+    # tideways
+    "tideways:" ${NGINX_UPSTREAM_TIDEWAYS_HOST}:${NGINX_UPSTREAM_TIDEWAYS_PORT};
+
+    # spx
+    "spx:" ${NGINX_UPSTREAM_SPX_HOST}:${NGINX_UPSTREAM_SPX_PORT};
+
+    # Nothing for debug and no profiler - means a default php-fpm request
+    ":" ${NGINX_UPSTREAM_HOST}:${NGINX_UPSTREAM_PORT};
+
+    # In all other cases, a debug cookie/query parameter is present; use debug container
+    default ${NGINX_UPSTREAM_DEBUG_HOST}:${NGINX_UPSTREAM_DEBUG_PORT};
+}
+
+server {
+    listen 80;
+
+    root ${NGINX_ROOT}${NGINX_PUBLIC};
+    set $MAGE_ROOT ${NGINX_ROOT};
+
+    index index.html index.php;
+    autoindex off;
+    charset UTF-8;
+
+    add_header X-Profiler-Type $profiler_type always;
+    add_header X-Fastcgi-Backend $fastcgi_backend always;
+
+    error_page 502 /502.html;
+    location /502.html {
+        root /usr/share/nginx/html;
+    }
+
+    include /etc/nginx/available.d/${NGINX_TEMPLATE};
+    include /etc/nginx/default.d/*.conf;
+}
